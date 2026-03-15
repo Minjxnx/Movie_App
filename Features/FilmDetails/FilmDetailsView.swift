@@ -1,0 +1,72 @@
+//
+//  FilmDetailsView.swift
+//  Movie_App
+//
+//  Created by user287788 on 3/8/26.
+//
+
+import SwiftUI
+
+struct FilmDetailsView: View {
+    let film: Film
+    let favouritesViewModel: FavouritesViewModel
+    
+    private var isSaved: Bool {
+        favouritesViewModel.isSaved(filmId: film.id)
+    }
+        
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                CustomImageView(url: URL(string: film.bannerImage))
+                    .frame(height: 300)
+                    .containerRelativeFrame(.horizontal)
+                
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack {
+                        Text(film.title)
+                            .font(.title)
+                            .bold()
+                        
+                        Spacer()
+                        
+                        Button {
+                            favouritesViewModel.toggleSaveState(filmId: film.id)
+                        } label: {
+                            Image(systemName: isSaved ? "heart.fill" : "heart")
+                                .font(.title)
+                                .foregroundStyle(.pink)
+                        }
+
+                    }
+                    
+                    gridView
+                    
+                    Divider()
+                    
+                    Text("Description")
+                        .font(.headline)
+                    
+                    Text(film.description)
+                }
+                .padding()
+            }
+        }
+        .navigationTitle(film.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+    
+    private var gridView: some View {
+        Grid(alignment: .leading) {
+            CustomKeyValueView(key: "Director", value: film.director)
+            CustomKeyValueView(key: "Producer", value: film.producer)
+            CustomKeyValueView(key: "Release Date", value: film.releaseDate)
+            CustomKeyValueView(key: "Running time", value: "\(film.duration) minutes")
+            CustomKeyValueView(key: "Score", value: "\(film.score)/100")
+        }
+    }
+}
+
+#Preview {
+    FilmDetailsView(film: .example, favouritesViewModel: FavouritesViewModel(localDataStoreService: LocalDataStorageService()))
+}
